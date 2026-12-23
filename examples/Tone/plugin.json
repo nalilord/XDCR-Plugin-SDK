@@ -1,0 +1,12 @@
+{
+  "id": "org.example.tone",
+  "name": "Tone",
+  "apiMajor": 1,
+  "version": "0.1.0",
+  "runtime": { "kind": "native-worker", "win64": "tone.dll" },
+  "contributions": [
+    {"kind":"audioSource","id":"reference","title":"1 kHz reference","format":"float32",
+     "rate":48000,"channels":2}
+  ],
+  "permissions": []
+}

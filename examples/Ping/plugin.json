@@ -1,0 +1,9 @@
+{
+  "id": "org.example.ping",
+  "name": "Ping",
+  "apiMajor": 1,
+  "version": "0.1.0",
+  "runtime": { "kind": "native-worker", "win64": "ping.dll" },
+  "contributions": [{ "kind": "command", "id": "ping", "params": [] }],
+  "permissions": []
+}

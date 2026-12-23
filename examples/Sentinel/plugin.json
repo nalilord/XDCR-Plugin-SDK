@@ -1,0 +1,8 @@
+{
+  "id":"org.example.sentinel","name":"Sentinel","version":"0.1.0","apiMajor":1,
+  "runtime":{"kind":"native-worker","win64":"sentinel.dll"},
+  "permissions":["encodedProgram"],
+  "contributions":[
+    {"kind":"encodedOutput","id":"inspect","title":"Packet monitor","format":"h264-aac"}
+  ]
+}

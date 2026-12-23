@@ -1,0 +1,9 @@
+{
+  "id": "org.example.echo",
+  "name": "Echo",
+  "apiMajor": 1,
+  "version": "0.1.0",
+  "runtime": { "kind": "native-worker", "win64": "echo.dll" },
+  "contributions": [{ "kind": "command", "id": "echo" }],
+  "permissions": []
+}

@@ -1,0 +1,8 @@
+{
+  "id":"org.example.scope","name":"Scope","version":"0.1.0","apiMajor":1,
+  "runtime":{"kind":"native-worker","win64":"Scope.dll"},
+  "permissions":["rawVideo","mixAudio"],
+  "contributions":[
+    {"kind":"rawOutput","id":"monitor","title":"Confidence monitor","format":"bgra8","audio":"stereo-f32-48000"}
+  ]
+}

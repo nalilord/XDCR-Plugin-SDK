@@ -1,0 +1,12 @@
+{
+  "id": "org.example.beacon",
+  "name": "Beacon",
+  "apiMajor": 1,
+  "version": "0.1.0",
+  "runtime": { "kind": "native-worker", "win64": "beacon.dll" },
+  "contributions": [
+    {"kind":"videoSource","id":"signal_v2","title":"Signal beacon","format":"bgra8",
+     "width":640,"height":96,"fps":30,"settings":[]}
+  ],
+  "permissions": []
+}

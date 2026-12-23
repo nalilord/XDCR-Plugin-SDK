@@ -1,0 +1,11 @@
+{
+  "id":"org.example.width","name":"Width","version":"0.1.0","apiMajor":1,
+  "runtime":{"kind":"native-worker","win64":"width.dll"},
+  "permissions":["channelAudio"],
+  "contributions":[
+    {"kind":"audioInsert","id":"narrow","title":"Half stereo width","format":"float32",
+     "rate":48000,"channels":2,"delayFrames":1920},
+    {"kind":"audioInsert","id":"mono","title":"Fold to mono","format":"float32",
+     "rate":48000,"channels":2,"delayFrames":960}
+  ]
+}

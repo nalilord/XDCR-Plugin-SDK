@@ -1,0 +1,18 @@
+{
+  "id":"org.example.prism","name":"Prism","version":"0.1.0","apiMajor":1,
+  "runtime":{"kind":"native-worker","win64":"prism.dll"},
+  "permissions":["videoFrames"],
+  "contributions":[
+    {"kind":"videoFilter","id":"map","title":"Prism gradient","format":"bgra8","version":1,
+     "settings":[
+       {"id":"shadows","title":"Shadows","type":"color","default":"#211447"},
+       {"id":"lights","title":"Highlights","type":"color","default":"#51E5C5"},
+       {"id":"bias","title":"Midtone bias","type":"integer","min":-100,"max":100,"default":0}
+     ]},
+    {"kind":"transition","id":"reveal","title":"Prism reveal","format":"bgra8","version":1,
+     "settings":[
+       {"id":"direction","title":"Direction","type":"integer","min":0,"max":3,"default":0},
+       {"id":"feather","title":"Soft edge (%)","type":"integer","min":0,"max":100,"default":10}
+     ]}
+  ]
+}

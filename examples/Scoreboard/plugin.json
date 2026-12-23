@@ -1,0 +1,45 @@
+{
+  "id": "org.example.scoreboard",
+  "name": "Scoreboard",
+  "version": "0.3.0",
+  "apiMajor": 1,
+  "runtime": { "kind": "native-worker", "win64": "Scoreboard.dll" },
+  "permissions": ["projectStorage"],
+  "stateVersion": 2, "migrateFrom": 1,
+  "contributions": [
+    {
+      "kind": "videoSource", "id": "overlay", "title": "Scoreboard", "height": 72,
+      "settings": [
+        {"id":"homeName", "type":"text", "title":"Home team", "default":"Home"},
+        {"id":"homeColor", "type":"color", "title":"Home color", "default":"#4338CA"},
+        {"id":"awayName", "type":"text", "title":"Away team", "default":"Away"},
+        {"id":"awayColor", "type":"color", "title":"Away color", "default":"#087968"}
+      ],
+      "cells": [
+        {"text":"homeName", "background":"homeColor", "width":220},
+        {"text":"home", "width":92},
+        {"text":"away", "width":92},
+        {"text":"awayName", "background":"awayColor", "width":220}
+      ]
+    },
+    {"kind":"value","id":"home","type":"integer","title":"Home score","min":0,"max":999,"default":0},
+    {"kind":"value","id":"away","type":"integer","title":"Away score","min":0,"max":999,"default":0},
+    {"kind":"condition","id":"tied","type":"boolean","title":"Scores are tied","default":true},
+    {"kind":"dataTable","id":"history","title":"Scoring history","maxRows":32,"columns":[
+      {"id":"side","title":"Scoring team","type":"choice","choices":["home","away"]},
+      {"id":"home","title":"Home score","type":"integer","min":0,"max":999},
+      {"id":"away","title":"Away score","type":"integer","min":0,"max":999},
+      {"id":"tied","title":"Tied","type":"boolean"}
+    ]},
+    {"kind":"toolPanel","id":"controls","title":"Scorekeeper","metrics":["home","away"],
+     "buttons":[
+       {"title":"+1 Home","command":"addPoint","args":{"side":"home"}},
+       {"title":"+1 Away","command":"addPoint","args":{"side":"away"}},
+       {"title":"Reset scores","command":"reset","args":{},"confirm":true}
+     ]},
+    {"kind":"event","id":"scoreChanged","title":"Score changed"},
+    {"kind":"command","id":"addPoint","title":"Add point","event":"scoreChanged",
+     "params":[{"id":"side","title":"Team","type":"choice","choices":["home","away"]}]},
+    {"kind":"command","id":"reset","title":"Reset scores","event":"scoreChanged","params":[]}
+  ]
+}

@@ -1,0 +1,218 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "XDCR Win64 plug-in preview",
+  "type": "object",
+  "required": ["id", "name", "apiMajor", "version", "runtime", "permissions", "contributions"],
+  "$defs": {
+    "identifier": {"type": "string", "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]{0,95}$"},
+    "label": {"type": "string", "minLength": 1, "maxLength": 96},
+    "field": {
+      "type": "object", "required": ["id", "title", "type"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,95}$"},
+        "title": {"$ref": "#/$defs/label"},
+        "type": {"enum": ["integer", "text", "boolean", "color", "choice"]},
+        "min": {"type": "integer", "minimum": -1000000000, "maximum": 1000000000},
+        "max": {"type": "integer", "minimum": -1000000000, "maximum": 1000000000},
+        "choices": {
+          "type": "array", "minItems": 1, "maxItems": 32, "uniqueItems": true,
+          "items": {"$ref": "#/$defs/identifier"}
+        }
+      },
+      "allOf": [
+        {"if": {"properties": {"type": {"const": "integer"}}},
+         "then": {"required": ["min","max"], "properties": {"default": {"type": "integer"}}}},
+        {"if": {"properties": {"type": {"const": "choice"}}},
+         "then": {"required": ["choices"], "properties": {"default": {"$ref": "#/$defs/identifier"}}}},
+        {"if": {"properties": {"type": {"const": "boolean"}}},
+         "then": {"properties": {"default": {"type": "boolean"}}}},
+        {"if": {"properties": {"type": {"const": "color"}}},
+         "then": {"properties": {"default": {"type": "string", "pattern": "^#[a-fA-F0-9]{6}$"}}}},
+        {"if": {"properties": {"type": {"const": "text"}}},
+         "then": {"properties": {"default": {"type": "string", "maxLength": 96, "pattern": "^[^\\r\\n\\u0000]*$"}}}}
+      ]
+    },
+    "toolPanel": {
+      "required": ["title", "metrics", "buttons"],
+      "properties": {
+        "kind": {"const": "toolPanel"},
+        "metrics": {"type": "array", "minItems": 1, "maxItems": 4, "uniqueItems": true,
+                    "items": {"$ref": "#/$defs/identifier"}},
+        "buttons": {
+          "type": "array", "minItems": 1, "maxItems": 8,
+          "items": {
+            "type": "object", "required": ["title", "command", "args"],
+            "properties": {
+              "title": {"$ref": "#/$defs/label"}, "command": {"$ref": "#/$defs/identifier"},
+              "args": {"type": "object"}, "confirm": {"type": "boolean"}
+            }
+          }
+        }
+      }
+    },
+    "command": {
+      "properties": {
+        "kind": {"const": "command"}, "event": {"$ref": "#/$defs/identifier"},
+        "params": {"type": "array", "maxItems": 16, "items": {"$ref": "#/$defs/field"}}
+      }
+    },
+    "rawOutput": {
+      "required": ["title", "format"],
+      "properties": {"kind": {"const": "rawOutput"}, "format": {"const": "bgra8"},
+                     "audio": {"const": "stereo-f32-48000"}}
+    },
+    "encodedOutput": {
+      "required": ["title", "format"],
+      "properties": {"kind": {"const": "encodedOutput"}, "format": {"const": "h264-aac"}}
+    },
+    "effectField": {
+      "$ref": "#/$defs/field", "required": ["default"], "properties": {"type": {"enum": ["integer", "color"]}}
+    },
+    "effect": {
+      "required": ["title", "format", "version", "settings"],
+      "properties": {
+        "kind": {"enum": ["videoFilter", "transition"]}, "format": {"const": "bgra8"},
+        "version": {"type": "integer", "minimum": 1, "maximum": 65535},
+        "settings": {
+          "type": "array", "maxItems": 5,
+          "prefixItems": [{"$ref": "#/$defs/effectField"}, {"$ref": "#/$defs/effectField"}],
+          "items": {"$ref": "#/$defs/effectField", "properties": {"type": {"const": "integer"}}}
+        }
+      }
+    },
+    "insert": {
+      "required": ["title", "format", "channels", "rate", "delayFrames"],
+      "properties": {
+        "kind": {"const": "audioInsert"}, "format": {"const": "float32"},
+        "channels": {"const": 2}, "rate": {"const": 48000},
+        "delayFrames": {"type": "integer", "minimum": 960, "maximum": 3840, "multipleOf": 480}
+      }
+    },
+    "audio": {
+      "required": ["title", "format", "channels", "rate"],
+      "properties": {
+        "kind": {"const": "audioSource"}, "format": {"const": "float32"},
+        "channels": {"const": 2}, "rate": {"const": 48000}
+      }
+    },
+    "frame": {
+      "required": ["title", "format", "width", "height", "fps", "settings"],
+      "not": {"required": ["cells"]},
+      "properties": {
+        "kind": {"const": "videoSource"}, "format": {"const": "bgra8"},
+        "width": {"type": "integer", "minimum": 16, "maximum": 1920},
+        "height": {"type": "integer", "minimum": 16, "maximum": 1080},
+        "fps": {"type": "integer", "minimum": 1, "maximum": 60},
+        "settings": {"type": "array", "maxItems": 0}
+      }
+    },
+    "overlay": {
+      "not": {"required": ["format"]},
+      "required": ["title", "height", "settings", "cells"],
+      "properties": {
+        "kind": {"const": "videoSource"},
+        "height": {"type": "integer", "minimum": 20, "maximum": 256},
+        "settings": {
+          "type": "array", "maxItems": 24,
+          "items": {"$ref": "#/$defs/field", "required": ["default"]}
+        },
+        "cells": {
+          "type": "array", "minItems": 1, "maxItems": 16,
+          "items": {
+            "type": "object", "required": ["text", "width"],
+            "properties": {
+              "text": {"$ref": "#/$defs/identifier"}, "background": {"$ref": "#/$defs/identifier"},
+              "width": {"type": "integer", "minimum": 16, "maximum": 1024}
+            }
+          }
+        }
+      }
+    },
+    "table": {
+      "required": ["title", "columns", "maxRows"],
+      "properties": {
+        "kind": {"const": "dataTable"},
+        "maxRows": {"type": "integer", "minimum": 1, "maximum": 256},
+        "columns": {"type": "array", "minItems": 1, "maxItems": 16,
+          "items": {"$ref": "#/$defs/field"}}
+      }
+    },
+    "stateful": {"properties": {"kind": {"enum": ["value", "condition", "dataTable"]}}}
+  },
+  "properties": {
+    "id": {"type": "string", "maxLength": 96, "pattern": "^[a-z0-9][a-z0-9_-]*(\\.[a-z0-9_-]+)+$"},
+    "name": {"$ref": "#/$defs/label"},
+    "publisher": {"$ref": "#/$defs/label"},
+    "apiMajor": {"const": 1},
+    "version": {"$ref": "#/$defs/identifier"},
+    "runtime": {
+      "type": "object", "required": ["kind", "win64"],
+      "properties": {
+        "kind": {"const": "native-worker"},
+        "win64": {"type": "string", "pattern": "^([a-zA-Z0-9]([a-zA-Z0-9._-]{0,94}[a-zA-Z0-9_-])?/){0,3}[a-zA-Z0-9][a-zA-Z0-9._-]{0,91}\\.[dD][lL][lL]$"}
+      }
+    },
+    "permissions": {"type": "array", "maxItems": 2, "uniqueItems": true, "items": {"enum": ["projectStorage", "videoFrames", "channelAudio", "encodedProgram", "rawVideo", "mixAudio"]}},
+    "migrateFrom": {"type": "integer", "minimum": 1, "maximum": 65534},
+    "stateVersion": {"type": "integer", "minimum": 1, "maximum": 65535},
+    "contributions": {
+      "type": "array", "minItems": 1, "maxItems": 64, "uniqueItems": true,
+      "items": {
+        "type": "object", "required": ["kind", "id"],
+        "properties": {"id": {"$ref": "#/$defs/identifier"}, "title": {"$ref": "#/$defs/label"}},
+        "oneOf": [
+          {"$ref": "#/$defs/command"},
+          {"$ref": "#/$defs/toolPanel"},
+          {"$ref": "#/$defs/overlay"},
+          {"$ref": "#/$defs/frame"},
+          {"$ref": "#/$defs/audio"},
+          {"$ref": "#/$defs/insert"},
+          {"$ref": "#/$defs/effect"},
+          {"$ref": "#/$defs/encodedOutput"},
+          {"$ref": "#/$defs/rawOutput"},
+          {"$ref": "#/$defs/table"},
+          {"properties": {"kind": {"const": "event"}}},
+          {"$ref": "#/$defs/field", "required": ["default"], "properties": {"kind": {"const": "value"}}},
+          {"$ref": "#/$defs/field", "required": ["default"],
+           "properties": {"kind": {"const": "condition"}, "type": {"const": "boolean"}}}
+        ]
+      }
+    }
+  },
+  "allOf": [{
+    "if": {"properties": {"contributions": {"contains": {"$ref": "#/$defs/insert"}}}},
+    "then": {"properties": {"permissions": {"const": ["channelAudio"]}, "contributions": {"items": {"$ref": "#/$defs/insert"}}}},
+    "else": {"properties": {"permissions": {"not": {"contains": {"const": "channelAudio"}}}}}
+  }, {
+    "if": {"properties": {"contributions": {"contains": {"$ref": "#/$defs/rawOutput"}}}},
+    "then": {
+      "properties": {"contributions": {"maxItems": 1}, "permissions": {"contains": {"const": "rawVideo"}}},
+      "if": {"properties": {"permissions": {"contains": {"const": "mixAudio"}}}},
+      "then": {"properties": {"contributions": {"items": {"required": ["audio"]}}}},
+      "else": {"properties": {"contributions": {"items": {"not": {"required": ["audio"]}}}}}
+    },
+    "else": {"properties": {"permissions": {"not": {"contains": {"enum": ["rawVideo", "mixAudio"]}}}}}
+  }, {
+    "if": {"properties": {"contributions": {"contains": {"$ref": "#/$defs/encodedOutput"}}}},
+    "then": {"properties": {"permissions": {"const": ["encodedProgram"]}, "contributions": {"maxItems": 1}}},
+    "else": {"properties": {"permissions": {"not": {"contains": {"const": "encodedProgram"}}}}}
+  }, {
+    "if": {"properties": {"contributions": {"contains": {"$ref": "#/$defs/effect"}}}},
+    "then": {"properties": {"permissions": {"contains": {"const": "videoFrames"}}}},
+    "else": {"properties": {"permissions": {"not": {"contains": {"const": "videoFrames"}}}}}
+  }],
+  "if": {"properties": {"permissions": {"contains": {"const": "projectStorage"}}}},
+  "then": {
+    "required": ["stateVersion"],
+    "properties": {"contributions": {
+      "contains": {"$ref": "#/$defs/stateful"},
+      "items": {"if": {"properties": {"kind": {"const": "command"}}}, "then": {"required": ["params"]}}
+    }}
+  },
+  "else": {
+    "not": {"anyOf": [{"required": ["stateVersion"]}, {"required": ["migrateFrom"]}]},
+    "properties": {"contributions": {"items": {"not": {"anyOf": [
+      {"$ref": "#/$defs/stateful"}, {"properties": {"kind": {"const": "command"}}, "required": ["event"]}
+    ]}}}}
+  }
+}
